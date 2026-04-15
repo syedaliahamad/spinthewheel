@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spin Wheel Decision Maker</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #111;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 { margin: 20px; }
+
+input {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 5px;
+  border: none;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 10px;
+  border: none;
+  border-radius: 5px;
+  background: #00c6ff;
+  color: black;
+  cursor: pointer;
+}
+
+#wheel {
+  margin-top: 20px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 5px solid white;
+  position: relative;
+  overflow: hidden;
+  transition: transform 4s ease-out;
+}
+
+.slice {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0% 0%;
+  background: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+#pointer {
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-bottom: 25px solid red;
+  position: absolute;
+  top: -25px;
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎡 Decision Maker</h1>
+
+<input id="optionInput" placeholder="Enter option">
+<button onclick="addOption()">Add</button>
+<button onclick="spinWheel()">Spin</button>
+
+<div id="pointer"></div>
+<div id="wheel"></div>
+
+<div id="result"></div>
+
+<script>
+let options = [];
+let angle = 0;
+
+function addOption() {
+  const input = document.getElementById("optionInput");
+  const value = input.value.trim();
+  if (!value) return;
+
+  options.push(value);
+  input.value = "";
+  drawWheel();
+}
+
+function drawWheel() {
+  const wheel = document.getElementById("wheel");
+  wheel.innerHTML = "";
+
+  const sliceAngle = 360 / options.length;
+
+  options.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "slice";
+
+    div.style.transform = `rotate(${i * sliceAngle}deg) skewY(${90 - sliceAngle}deg)`;
+    div.style.background = i % 2 ? "#666" : "#999";
+
+    div.innerHTML = `<span style="transform: skewY(-${90 - sliceAngle}deg) rotate(${sliceAngle/2}deg);">${opt}</span>`;
+
+    wheel.appendChild(div);
+  });
+}
+
+function spinWheel() {
+  if (options.length === 0) return;
+
+  const wheel = document.getElementById("wheel");
+  const randomSpin = Math.floor(Math.random() * 360) + 1440; // 4 spins
+
+  angle += randomSpin;
+  wheel.style.transform = `rotate(${angle}deg)`;
+
+  setTimeout(() => {
+    const sliceAngle = 360 / options.length;
+    const deg = angle % 360;
+    const index = Math.floor((360 - deg) / sliceAngle) % options.length;
+
+    document.getElementById("result").innerText = "Result: " + options[index];
+  }, 4000);
+}
+</script>
+
+</body>
+</html>
